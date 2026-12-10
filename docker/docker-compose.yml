@@ -1,0 +1,63 @@
+name: meet-room
+
+x-postgres: &postgres
+  image: postgres:19-bookworm
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 2s
+    timeout: 3s
+    retries: 15
+
+services:
+  api:
+    build: ..
+    profiles: [api]
+    networks: [dev]
+    environment:
+      DATABASE_URL: postgresql://meet_room:meet_room@db:5432/meet_room
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(response => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))",
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  db:
+    <<: *postgres
+    networks: [dev]
+    environment:
+      POSTGRES_USER: meet_room
+      POSTGRES_PASSWORD: meet_room
+      POSTGRES_DB: meet_room
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-19-data:/var/lib/postgresql
+
+  test-db:
+    <<: *postgres
+    profiles: [test]
+    environment:
+      POSTGRES_USER: meet_room
+      POSTGRES_PASSWORD: meet_room
+      POSTGRES_DB: meet_room_test
+    ports:
+      - "127.0.0.1:5433:5432"
+    tmpfs:
+      - /var/lib/postgresql
+
+volumes:
+  postgres-19-data:
+
+networks:
+  dev:

@@ -1,0 +1,35 @@
+{
+  "name": "meet-room",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "pnpm build && node dist/src/server.js",
+    "lint": "eslint .",
+    "format": "prettier --write \"{src,test}/**/*.ts\" eslint.config.mjs .prettierrc package.json tsconfig.json docker/docker-compose.yml",
+    "format:check": "pnpm lint && prettier --check \"{src,test}/**/*.ts\" eslint.config.mjs .prettierrc package.json tsconfig.json docker/docker-compose.yml",
+    "test": "pnpm build && node --test \"dist/test/**/*.test.js\"",
+    "migration:create": "typeorm migration:create",
+    "migration:run": "pnpm build && typeorm migration:run -d dist/src/migration-data-source.js"
+  },
+  "dependencies": {
+    "@fastify/swagger": "^9.0.0",
+    "@fastify/swagger-ui": "^6.1.5",
+    "fastify": "^5.0.0",
+    "pg": "^8.0.0",
+    "typeorm": "^1.1.4"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/eslint-parser": "^8.1.5",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "typescript": "~7.0.2"
+  }
+}

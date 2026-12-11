@@ -99,12 +99,6 @@ Assume nearly all comments are unnecessary. Write or keep a comment only if it f
 
 Enforce constraints this repository controls through APIs, types, lint rules, or tests.
 
-### Vendored CSS
-
-- Store only unmodified external CSS with a traceable, reproducible source in the vendor directory. ESLint and Prettier skip CSS in this directory.
-- Keep app-specific CSS overrides in stylesheets covered by ESLint and Prettier.
-- Move existing CSS into the vendor directory only when the user explicitly directs you to.
-
 ### Task Separation
 
 - Start a new Codex thread when the objective changes. Assign exactly one objective to each thread and each subagent. When the cause is unclear, separate the investigation from the fix. When changing both the UI and the API, split the work into frontend and backend tasks.

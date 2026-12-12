@@ -10,6 +10,6 @@ COPY test ./test
 RUN pnpm build
 
 ENV HOST=0.0.0.0
-ENV PORT=3000
-EXPOSE 3000
+ENV PORT=3001
+EXPOSE 3001
 CMD ["node", "dist/src/server.js"]

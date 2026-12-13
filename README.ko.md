@@ -57,3 +57,7 @@
     pnpm test:watch                           # 단위 테스트 감시 모드
     pnpm exec vitest run test/config.test.ts  # 개별 테스트 파일 실행
    ```
+3. 테스트 데이터베이스 컨테이너를 중지하고 제거합니다.
+   ```sh
+    docker compose -f docker/docker-compose.yml --profile test rm -sf test-db
+   ```

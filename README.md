@@ -55,3 +55,7 @@ A backend API for booking meeting rooms.
     pnpm test:watch                           # Watch unit tests
     pnpm exec vitest run test/config.test.ts  # Run an individual test file
    ```
+3. Stop and remove the test database container.
+   ```sh
+    docker compose -f docker/docker-compose.yml --profile test rm -sf test-db
+   ```

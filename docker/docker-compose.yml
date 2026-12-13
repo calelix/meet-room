@@ -1,4 +1,4 @@
-name: meet-room
+name: meet-room-api
 
 x-postgres: &postgres
   image: postgres:19-bookworm

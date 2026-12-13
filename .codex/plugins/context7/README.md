@@ -4,7 +4,7 @@ Context7 solves a common problem with AI coding agents: outdated training data a
 
 ## Installation
 
-Open `meet-room` as a trusted project in Codex. The project's `.agents/plugins/marketplace.json` points to the bundled source at `.codex/plugins/context7`, and `.codex/config.toml` enables it as `context7@context7`. Start a new Codex thread in the project to load the skill and MCP tools.
+Open `meet-room-api` as a trusted project in Codex. The project's `.agents/plugins/marketplace.json` points to the bundled source at `.codex/plugins/context7`, and `.codex/config.toml` enables it as `context7@context7`. Start a new Codex thread in the project to load the skill and MCP tools.
 
 ## What's Included
 

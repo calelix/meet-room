@@ -1,4 +1,4 @@
-# meet-room
+# meet-room-api
 
 회의실 예약을 위한 백엔드 API입니다.
 

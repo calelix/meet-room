@@ -1,4 +1,4 @@
-# meet-room
+# meet-room-api
 
 A backend API for booking meeting rooms.
 

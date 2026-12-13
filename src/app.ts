@@ -2,53 +2,35 @@ import swagger from "@fastify/swagger"
 import swaggerUi from "@fastify/swagger-ui"
 import Fastify from "fastify"
 import type { DataSource } from "typeorm"
+import { registerAuth } from "./auth"
+import { authOpenApi } from "./auth/openapi"
+import { registerHealth } from "./routes/health"
 
-export async function buildApp(database: DataSource, logger = false) {
+export async function buildApp({
+  database,
+  logger = false,
+  auth,
+}: {
+  database: DataSource
+  logger?: boolean
+  auth: { baseURL: string; secret: string }
+}) {
   const app = Fastify({ logger })
 
   await app.register(swagger, {
     openapi: {
       openapi: "3.2.1",
       info: { title: "Meeting Room Booking", version: "0.1.0" },
+      ...authOpenApi(auth.baseURL),
     },
   })
   await app.register(swaggerUi, { routePrefix: "/docs" })
 
+  await registerAuth(app, database, auth)
   app.addHook("onClose", async () => {
-    if (database.isInitialized) {
-      await database.destroy()
-    }
+    if (database.isInitialized) await database.destroy()
   })
-
-  app.get(
-    "/health",
-    {
-      schema: {
-        summary: "Check the API and PostgreSQL connection",
-        response: {
-          200: {
-            type: "object",
-            required: ["status"],
-            properties: { status: { type: "string", enum: ["ok"] } },
-          },
-          503: {
-            type: "object",
-            required: ["status"],
-            properties: { status: { type: "string", enum: ["unavailable"] } },
-          },
-        },
-      },
-    },
-    async (request, reply) => {
-      try {
-        await database.query("SELECT 1")
-        return { status: "ok" }
-      } catch (err) {
-        request.log.error({ err }, "PostgreSQL health check failed")
-        return reply.code(503).send({ status: "unavailable" })
-      }
-    }
-  )
+  registerHealth(app, database)
 
   return app
 }

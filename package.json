@@ -8,17 +8,21 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "start": "pnpm build && node dist/src/server.js",
+    "start": "pnpm build && node --env-file-if-exists=.env dist/src/server.js",
     "lint": "eslint .",
-    "format": "prettier --write \"{src,test}/**/*.ts\" eslint.config.mjs .prettierrc package.json tsconfig.json docker/docker-compose.yml",
-    "format:check": "pnpm lint && prettier --check \"{src,test}/**/*.ts\" eslint.config.mjs .prettierrc package.json tsconfig.json docker/docker-compose.yml",
-    "test": "pnpm build && node --test \"dist/test/**/*.test.js\"",
+    "format": "prettier --write \"{src,test}/**/*.{ts,mts}\" eslint.config.mjs .prettierrc package.json tsconfig.json vitest.config.mts docker/docker-compose.yml",
+    "format:check": "pnpm lint && prettier --check \"{src,test}/**/*.{ts,mts}\" eslint.config.mjs .prettierrc package.json tsconfig.json vitest.config.mts docker/docker-compose.yml",
+    "test": "tsc -p tsconfig.json --noEmit && vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:watch": "vitest watch --project unit",
     "migration:create": "typeorm migration:create",
-    "migration:run": "pnpm build && typeorm migration:run -d dist/src/migration-data-source.js"
+    "migration:run": "pnpm build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:run -d dist/src/migration-data-source.js"
   },
   "dependencies": {
     "@fastify/swagger": "^9.0.0",
     "@fastify/swagger-ui": "^6.1.5",
+    "better-auth": "1.7.30",
     "fastify": "^5.0.0",
     "pg": "^8.0.0",
     "typeorm": "^1.1.4"
@@ -28,8 +32,10 @@
     "@babel/eslint-parser": "^8.1.5",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
     "eslint": "^10.16.0",
     "prettier": "^3.10.2",
-    "typescript": "~7.0.2"
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
   }
 }

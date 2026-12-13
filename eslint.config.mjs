@@ -5,11 +5,11 @@ import { defineConfig, globalIgnores } from "eslint/config"
 export default defineConfig(
   globalIgnores([".agents/", ".codex/", ".pnpm-store/", "coverage/", "dist/", "**/vendor/**/*.css"]),
   {
-    files: ["**/*.{js,mjs,cjs,ts}"],
+    files: ["**/*.{js,mjs,cjs,ts,mts}"],
     extends: [js.configs.recommended],
   },
   {
-    files: ["**/*.ts"],
+    files: ["**/*.{ts,mts}"],
     languageOptions: {
       parser: babelParser,
       parserOptions: {

@@ -1,9 +1,11 @@
 import { buildApp } from "./app"
 import { createDataSource } from "./data-source"
+import { readAuthConfig } from "./config"
 
 async function start() {
+  const auth = readAuthConfig(process.env)
   const database = createDataSource()
-  const app = await buildApp(database, true)
+  const app = await buildApp({ database, logger: true, auth })
 
   try {
     await database.initialize()

@@ -26,8 +26,8 @@ test("email login rejects an incorrect password", async ({ app, signup }) => {
 
 test("email signup and login preserve URL-encoded form values", async ({ app, email }) => {
   const headers = { "content-type": "application/x-www-form-urlencoded", origin: authOptions.baseURL }
-  const credentials = { email, password: "form +&=% 한글" }
-  const name = "회의실 + 예약 & 테스트"
+  const credentials = { email, password: "form +&=% café" }
+  const name = "Room + booking & café"
   const signup = await app.inject({
     method: "POST",
     url: "/api/auth/sign-up/email",

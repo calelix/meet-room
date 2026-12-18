@@ -1,39 +1,39 @@
 import type { OpenAPIV3_2 } from "@fastify/swagger"
 
-const tags = ["인증"]
+const tags = ["Authentication"]
 const optionalSession: Record<string, string[]>[] = [{ sessionCookie: [] }, {}]
 const dateTime = { type: "string", format: "date-time" } as const
 const nullableString = { anyOf: [{ type: "string" as const }, { enum: [null] }] }
 const user = { $ref: "#/components/schemas/User" }
-const sessionToken = { type: "string", description: "세션 식별 토큰" } as const
+const sessionToken = { type: "string", description: "Session identification token" } as const
 
 const credentials = { email: "guest@example.com", password: "example-password-123" }
-const signUpExample = { name: "예약 사용자", ...credentials }
+const signUpExample = { name: "Booking user", ...credentials }
 const signInProperties = {
-  email: { type: "string", format: "email", description: "사용자 이메일 주소" },
-  password: { type: "string", format: "password", maxLength: 128, description: "계정 비밀번호" },
-  callbackURL: { type: "string", description: "로그인 후 이동할 상대 경로 또는 신뢰된 URL" },
+  email: { type: "string", format: "email", description: "User email address" },
+  password: { type: "string", format: "password", maxLength: 128, description: "Account password" },
+  callbackURL: { type: "string", description: "Relative path or trusted URL to redirect to after login" },
 } as const
 const signUpProperties = {
   ...signInProperties,
-  name: { type: "string", description: "사용자 이름" },
-  password: { ...signInProperties.password, minLength: 8, description: "8자 이상 128자 이하의 비밀번호" },
-  image: { type: "string", description: "프로필 이미지 URL" },
-  callbackURL: { type: "string", description: "이메일 인증에 사용할 상대 경로 또는 신뢰된 URL" },
+  name: { type: "string", description: "User name" },
+  password: { ...signInProperties.password, minLength: 8, description: "Password between 8 and 128 characters" },
+  image: { type: "string", description: "Profile image URL" },
+  callbackURL: { type: "string", description: "Relative path or trusted URL for email verification" },
 } as const
 const rememberMe = {
   type: "boolean",
   default: true,
-  description: "false이면 브라우저 세션이 끝날 때 쿠키가 만료됩니다.",
+  description: "If false, the cookie expires when the browser session ends.",
 } as const
 
 function authError(description: string) {
   return { description, content: { "application/json": { schema: { $ref: "#/components/schemas/AuthError" } } } }
 }
 
-const invalidOrigin = authError("요청 출처 또는 콜백 URL을 신뢰할 수 없습니다.")
-const rateLimited = authError("허용된 요청 횟수를 초과했습니다.")
-const serverError = authError("인증 요청을 처리하는 중 서버 오류가 발생했습니다.")
+const invalidOrigin = authError("The request origin or callback URL is not trusted.")
+const rateLimited = authError("The request rate limit was exceeded.")
+const serverError = authError("A server error occurred while processing the authentication request.")
 
 export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "components" | "paths"> {
   const secure = new URL(baseURL).protocol === "https:"
@@ -41,7 +41,7 @@ export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "compon
   const cookieAttributes = `Path=/; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`
   const sessionCookie = {
     "Set-Cookie": {
-      description: "서명된 세션 쿠키를 브라우저에 설정합니다.",
+      description: "Sets a signed session cookie in the browser.",
       schema: { type: "string" as const },
       example: `${cookieName}=<signed-token>; Max-Age=604800; ${cookieAttributes}`,
     },
@@ -55,7 +55,7 @@ export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "compon
           in: "cookie",
           name: cookieName,
           description:
-            "회원가입 또는 로그인 응답의 Set-Cookie로 발급됩니다. 같은 출처에서 Swagger UI를 실행하면 브라우저가 이후 요청에 쿠키를 자동으로 보냅니다.",
+            "Issued in the Set-Cookie header of a sign-up or sign-in response. When Swagger UI runs on the same origin, the browser automatically sends the cookie with subsequent requests.",
         },
       },
       schemas: {
@@ -103,8 +103,9 @@ export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "compon
         post: {
           tags,
           operationId: "signUpEmail",
-          summary: "이메일 회원가입",
-          description: "이메일 계정을 만들고 즉시 로그인합니다. 예시 이메일은 가입할 때마다 다른 값으로 바꾸세요.",
+          summary: "Email sign-up",
+          description:
+            "Creates an email account and signs in immediately. Use a different example email for each sign-up.",
           requestBody: {
             required: true,
             content: {
@@ -124,7 +125,7 @@ export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "compon
           },
           responses: {
             200: {
-              description: "계정이 생성되고 세션 쿠키가 발급되었습니다.",
+              description: "The account was created and a session cookie was issued.",
               headers: sessionCookie,
               content: {
                 "application/json": {
@@ -136,10 +137,10 @@ export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "compon
                 },
               },
             },
-            400: authError("필수 입력이 누락되었거나 이메일 형식 또는 비밀번호 길이가 올바르지 않습니다."),
+            400: authError("Required input is missing, or the email format or password length is invalid."),
             403: invalidOrigin,
-            415: authError("지원하지 않는 요청 본문 형식입니다."),
-            422: authError("이메일이 이미 등록되었거나 계정을 만들 수 없습니다."),
+            415: authError("Unsupported request body format."),
+            422: authError("The email is already registered or the account could not be created."),
             429: rateLimited,
             500: serverError,
           },
@@ -149,8 +150,8 @@ export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "compon
         post: {
           tags,
           operationId: "signInEmail",
-          summary: "이메일 로그인",
-          description: "등록된 이메일과 비밀번호를 확인하고 세션을 생성합니다.",
+          summary: "Email sign-in",
+          description: "Verifies the registered email and password and creates a session.",
           requestBody: {
             required: true,
             content: {
@@ -170,11 +171,11 @@ export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "compon
           },
           responses: {
             200: {
-              description: "로그인에 성공했고 세션 쿠키가 발급되었습니다.",
+              description: "Sign-in succeeded and a session cookie was issued.",
               headers: {
                 ...sessionCookie,
                 Location: {
-                  description: "callbackURL을 보낸 경우 반환하는 이동 경로입니다.",
+                  description: "Redirect destination returned when callbackURL is supplied.",
                   schema: { type: "string" },
                 },
               },
@@ -186,17 +187,20 @@ export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "compon
                     properties: {
                       token: sessionToken,
                       user,
-                      redirect: { type: "boolean", description: "이동할 경로가 있으면 true입니다." },
-                      url: { type: "string", description: "callbackURL을 보낸 경우 반환하는 이동 경로" },
+                      redirect: { type: "boolean", description: "True if a redirect destination is present." },
+                      url: {
+                        type: "string",
+                        description: "Redirect destination returned when callbackURL is supplied",
+                      },
                     },
                   },
                 },
               },
             },
-            400: authError("필수 입력이 누락되었거나 이메일 형식 또는 비밀번호 길이가 올바르지 않습니다."),
-            401: authError("이메일이나 비밀번호가 일치하지 않거나 세션을 만들 수 없습니다."),
+            400: authError("Required input is missing, or the email format or password length is invalid."),
+            401: authError("The email or password is incorrect, or a session could not be created."),
             403: invalidOrigin,
-            415: authError("지원하지 않는 요청 본문 형식입니다."),
+            415: authError("Unsupported request body format."),
             429: rateLimited,
             500: serverError,
           },
@@ -206,24 +210,24 @@ export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "compon
         get: {
           tags,
           operationId: "getSession",
-          summary: "현재 세션 조회",
+          summary: "Get current session",
           description:
-            "유효한 세션 쿠키를 보내면 세션과 사용자 정보를 반환합니다. 유효한 세션이 없으면 200과 null을 반환합니다.",
+            "Returns session and user information for a valid session cookie. Returns 200 and null when there is no valid session.",
           security: optionalSession,
           parameters: [
             {
               name: "disableRefresh",
               in: "query",
-              description: "세션을 갱신하지 않고 조회하려면 true를 보냅니다. 기본 동작을 사용하려면 생략합니다.",
+              description: "Send true to retrieve the session without refreshing it. Omit to use the default behavior.",
               schema: { type: "boolean", enum: [true] },
             },
           ],
           responses: {
             200: {
-              description: "세션과 사용자 정보 또는 null",
+              description: "Session and user information, or null",
               headers: {
                 "Set-Cookie": {
-                  description: "세션을 갱신하거나 만료된 쿠키를 제거할 때 반환됩니다.",
+                  description: "Returned when refreshing the session or clearing an expired cookie.",
                   schema: { type: "string" },
                 },
               },
@@ -239,11 +243,11 @@ export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "compon
                       { enum: [null] },
                     ],
                   },
-                  examples: { signedOut: { summary: "유효한 세션 없음", value: null } },
+                  examples: { signedOut: { summary: "No valid session", value: null } },
                 },
               },
             },
-            401: authError("갱신하는 동안 세션이 삭제되었습니다."),
+            401: authError("The session was deleted during refresh."),
             429: rateLimited,
             500: serverError,
           },
@@ -253,15 +257,15 @@ export function authOpenApi(baseURL: string): Pick<OpenAPIV3_2.Document, "compon
         post: {
           tags,
           operationId: "signOut",
-          summary: "로그아웃",
-          description: "현재 세션을 삭제하고 쿠키를 만료시킵니다. 세션 없이 요청해도 성공으로 응답합니다.",
+          summary: "Sign out",
+          description: "Deletes the current session and expires its cookie. Requests without a session also succeed.",
           security: optionalSession,
           responses: {
             200: {
-              description: "로그아웃 요청이 처리되었습니다.",
+              description: "The sign-out request was processed.",
               headers: {
                 "Set-Cookie": {
-                  description: "세션 쿠키와 관련 쿠키를 각각의 Set-Cookie 헤더로 만료시킵니다.",
+                  description: "Expires the session cookie and related cookies in separate Set-Cookie headers.",
                   schema: { type: "string" },
                   example: `${cookieName}=; Max-Age=0; ${cookieAttributes}`,
                 },

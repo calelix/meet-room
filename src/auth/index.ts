@@ -5,6 +5,7 @@ import type { DataSource } from "typeorm"
 declare module "fastify" {
   interface FastifyInstance {
     requireSession: preHandlerAsyncHookHandler
+    readSession(request: FastifyRequest, reply: FastifyReply): Promise<FastifyRequest["session"]>
   }
 
   interface FastifyRequest {
@@ -45,19 +46,24 @@ export async function registerAuth(
   })
 
   app.decorateRequest("session", null)
+  app.decorate("readSession", async (request: FastifyRequest, reply: FastifyReply) => {
+    const response = await auth.api.getSession({ headers: fromNodeHeaders(request.headers), asResponse: true })
+    if (!response.ok && response.status !== 401) {
+      throw new Error(`Better Auth getSession returned HTTP ${response.status}`)
+    }
+
+    forwardCookies(reply, response.headers)
+    const session: FastifyRequest["session"] = response.ok ? await response.json() : null
+    return session ? { user: { id: session.user.id } } : null
+  })
+
   app.decorate("requireSession", async (request, reply) => {
     try {
-      const response = await auth.api.getSession({ headers: fromNodeHeaders(request.headers), asResponse: true })
-      if (!response.ok && response.status !== 401) {
-        throw new Error(`Better Auth getSession returned HTTP ${response.status}`)
-      }
-
-      forwardCookies(reply, response.headers)
-      const session: FastifyRequest["session"] = response.ok ? await response.json() : null
+      const session = await app.readSession(request, reply)
       if (!session) {
         return reply.code(401).send({ error: "Unauthorized" })
       }
-      request.session = { user: { id: session.user.id } }
+      request.session = session
     } catch (err) {
       request.log.error({ err }, "Better Auth session lookup failed")
       return reply.code(500).send({ error: "Internal Server Error" })

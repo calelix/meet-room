@@ -1,6 +1,6 @@
 import { defaultExclude, defineConfig } from "vitest/config"
 
-const unitTests = ["test/config.test.ts", "test/database.test.ts"]
+const unitTests = ["test/config.test.ts", "test/database.test.ts", "test/rooms-input.test.ts"]
 
 export default defineConfig({
   test: {

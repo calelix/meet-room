@@ -4,6 +4,7 @@ import Fastify from "fastify"
 import type { DataSource } from "typeorm"
 import { registerAuth } from "./auth"
 import { authOpenApi } from "./auth/openapi"
+import { registerRooms } from "./rooms/routes"
 import { registerHealth } from "./routes/health"
 
 export async function buildApp({
@@ -18,6 +19,15 @@ export async function buildApp({
   const app = Fastify({ logger })
 
   await app.register(swagger, {
+    transformObject(document) {
+      if (!("openapiObject" in document)) return document.swaggerObject
+      const { openapiObject } = document
+      const deactivation = openapiObject.paths?.["/api/rooms/{id}/deactivate"]?.post
+      if (deactivation?.requestBody && "required" in deactivation.requestBody) {
+        deactivation.requestBody.required = false
+      }
+      return openapiObject
+    },
     openapi: {
       openapi: "3.2.1",
       info: { title: "Meeting Room Booking", version: "0.1.0" },
@@ -31,6 +41,7 @@ export async function buildApp({
     if (database.isInitialized) await database.destroy()
   })
   registerHealth(app, database)
+  await registerRooms(app, database)
 
   return app
 }
